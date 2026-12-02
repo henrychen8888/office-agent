@@ -11,15 +11,17 @@ import os
 import shutil
 import sys
 
-from pptx import Presentation
-from pptx.util import Cm, Pt
-from pptx.dml.color import RGBColor
-
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _common as C  # noqa: E402
+C.check_dependencies()
+
+from pptx import Presentation  # noqa: E402
+from pptx.util import Cm, Pt  # noqa: E402
+from pptx.dml.color import RGBColor  # noqa: E402
 import pptx_style as S  # noqa: E402
 
-SRC = "/Users/00000489/Desktop/月报模板v3.pptx"
-DST = "/Users/00000489/WorkBuddy/2026-09-23-08-28-19/office-agent/preview/月报_格式验证.pptx"
+SRC = C.env_path("HY_OFFICE_TPL_PPTX", "templates/月报模板v3.pptx")
+DST = C.env_path("HY_OFFICE_OUT_PPTX", "out/月报.pptx")
 
 
 def set_ph_text(shape, text, kind=None, color=None):
@@ -40,7 +42,8 @@ def find_shape(slide, name_contains):
 
 
 def main():
-    os.makedirs(os.path.dirname(DST), exist_ok=True)
+    C.require_file(SRC, "基底 PPTX 模板", env_key="HY_OFFICE_TPL_PPTX")
+    C.ensure_out_dir(DST)
     shutil.copy(SRC, DST)
 
     prs = Presentation(DST)
@@ -122,4 +125,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(C.guard(main))
