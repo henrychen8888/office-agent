@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>个人办公智能体工作台</title>
+<title>Hy个人办公智能体</title>
 <style>
 :root{
   --bg:#f4f5f7; --card:#fff; --sunk:#fafbfc;
@@ -228,8 +228,8 @@ ul.dot li::before{content:"";position:absolute;left:2px;top:8px;width:4px;height
 <header>
   <div class="brand">
     <span class="dot"></span>
-    个人办公智能体
-    <span class="sub">工作台 v1.0.0</span>
+    Hy个人办公智能体
+    <span class="sub">v1.1.0 · 出品 莫扎特.ai</span>
   </div>
   <div class="spacer"></div>
   <div class="hd-info">
@@ -320,7 +320,7 @@ ul.dot li::before{content:"";position:absolute;left:2px;top:8px;width:4px;height
       <div class="card">
         <div class="card-h">
           <h2>快捷指令</h2>
-          <span class="hint">点击填入，交给智能体执行</span>
+          <span class="hint">仅记入审计日志，不会自动执行</span>
         </div>
         <div class="quick">
           <button data-q="生成今日晨报">生成今日晨报</button>
@@ -361,8 +361,20 @@ ul.dot li::before{content:"";position:absolute;left:2px;top:8px;width:4px;height
           <li>模板库：<b id="st-tpl">10 套</b>可用</li>
           <li>记忆库：<b id="st-mem">0 条</b></li>
           <li>授权规则：<b>五级</b>已生效</li>
-          <li>主动感知：<b id="st-sense">0 项</b>已开启</li>
+          <li>主动感知：<b id="st-sense">0 项</b>已开启（仅配置）</li>
+          <li>自动化：<b>仅本地记录，无后台执行</b></li>
           <li>模式：<b>本地离线</b></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h2>文档与排障</h2></div>
+        <ul class="dot">
+          <li><a href="CAPABILITY-MATRIX.md" style="color:var(--pri)">能力状态矩阵</a> — 哪些真能跑、哪些只是演示</li>
+          <li><a href="TRIGGER-REFERENCE.md" style="color:var(--pri)">统一触发词与参数表</a></li>
+          <li><a href="FAQ.md" style="color:var(--pri)">常见问题与反模式速查</a></li>
+          <li><a href="TROUBLESHOOTING.md" style="color:var(--pri)">问题排查清单 / 错误码</a></li>
+          <li><a href="scripts/README.md" style="color:var(--pri)">脚本开箱指南</a></li>
         </ul>
       </div>
     </div>
@@ -456,14 +468,18 @@ ul.dot li::before{content:"";position:absolute;left:2px;top:8px;width:4px;height
 <section class="view" id="v-sense">
   <div class="ph">
     <h1>主动感知</h1>
-    <p>M6 主动感知引擎 · 不等你开口，主动发现问题并推送</p>
+    <p>M6 主动感知引擎 · 场景开关与时间配置（当前不产生实际推送）</p>
+    <div class="card" style="border-color:var(--pri);margin-bottom:14px">
+      <div class="card-h"><h2>能力状态（必读）</h2></div>
+      <div class="note">本页<strong>仅把开关与推送时间保存到浏览器本地</strong>：不采集外部数据、不计算实时指标、<strong>不调度定时任务、不产生任何推送</strong>；关闭页面后没有任何后台进程。「今日提醒」与「推送示例」是静态展示，不是真实告警。需要真实提醒请外接调度器与数据源，见 <a href="CAPABILITY-MATRIX.md" style="color:var(--pri)">CAPABILITY-MATRIX.md</a>。</div>
+    </div>
   </div>
 
   <div class="split">
     <div class="card">
       <div class="card-h">
         <h2>推送场景</h2>
-        <span class="hint">开启后按设定时间推送</span>
+        <span class="hint">仅保存开关与时间，不实际推送</span>
         <div class="right">
           <button class="btn sm ghost" id="sense-reset">恢复默认</button>
         </div>
@@ -479,6 +495,7 @@ ul.dot li::before{content:"";position:absolute;left:2px;top:8px;width:4px;height
       <div class="card">
         <div class="card-h"><h2>边界</h2></div>
         <ul class="dot">
+          <li>当前为<b>配置演示</b>：不采集、不调度、不推送</li>
           <li>只推信息与建议，<b>不自动执行动作</b></li>
           <li>推送内容需可追溯数据来源</li>
           <li>支持按场景单独开关</li>
@@ -1181,7 +1198,7 @@ let MEM=load(K_MEM,{
     {t:"AD 登录不活跃阈值锁定 90 天",d:"2026-09-23"}
   ],
   L5:[
-    {t:"2026-09-23 完成个人办公智能体项目立项，建成 10 套模板库",d:"2026-09-23"},
+    {t:"2026-09-23 完成 Hy个人办公智能体项目立项，建成 10 套模板库",d:"2026-09-23"},
     {t:"2026-09-23 补齐 M6/M7/M8 增强层模块定义",d:"2026-09-23"}
   ]
 });
@@ -1284,7 +1301,7 @@ function renderDash(){
 $$(".quick button").forEach(b=>b.addEventListener("click",()=>{
   AUDIT.push({d:nowTime(),lv:"L0",act:"接收指令",obj:b.dataset.q.slice(0,24),res:"已记录"});
   persistAudit();renderDash();renderAudit();
-  toast("已记录指令：" + b.dataset.q.slice(0,18));
+  toast("已记入审计日志（不执行）：" + b.dataset.q.slice(0,14));
 }));
 
 /* ---------------- 模板库 ---------------- */
