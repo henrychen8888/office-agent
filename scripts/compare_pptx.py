@@ -8,11 +8,17 @@ import os
 import re
 import sys
 
-SRC = "/tmp/cmp/src"
-GEN = "/tmp/cmp/gen"
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _common as C  # noqa: E402
+C.check_dependencies()
+
+SRC = C.env_path("HY_OFFICE_UNPACK_DIR", ".pptx_unpack/src")
+GEN = C.env_path("HY_OFFICE_CMP_UNPACK", ".pptx_unpack/gen")
+A_PATH = C.env_path("HY_OFFICE_CMP_A", "templates/月报模板v3.pptx")
+B_PATH = C.env_path("HY_OFFICE_CMP_B", "out/生成版.pptx")
 NS = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 
-from lxml import etree
+from lxml import etree  # noqa: E402
 
 
 def read(p):
@@ -202,8 +208,8 @@ def check_layouts():
 def check_slide_layout_usage():
     grp("对比 5：内容页所用版式（继承链路）")
     from pptx import Presentation
-    A = Presentation("/Users/00000489/Desktop/月报模板v3.pptx")
-    B = Presentation("/Users/00000489/WorkBuddy/2026-09-23-08-28-19/office-agent/preview/资产轮巡制度可行性方案.pptx")
+    A = Presentation(C.require_file(A_PATH, "对比基准 PPTX", env_key="HY_OFFICE_CMP_A"))
+    B = Presentation(C.require_file(B_PATH, "对比生成版 PPTX", env_key="HY_OFFICE_CMP_B"))
     print("  模板 10 页:")
     for i, s in enumerate(A.slides, 1):
         print("    P%-2d %s" % (i, s.slide_layout.name))
@@ -248,8 +254,8 @@ def check_font_color():
                             pass
         return fonts, colors, sizes, bolds
 
-    fa, ca, sa, ba = stat("/Users/00000489/Desktop/月报模板v3.pptx")
-    fb, cb, sb, bb = stat("/Users/00000489/WorkBuddy/2026-09-23-08-28-19/office-agent/preview/资产轮巡制度可行性方案.pptx")
+    fa, ca, sa, ba = stat(A_PATH)
+    fb, cb, sb, bb = stat(B_PATH)
 
     print("  【字体】")
     print("    模板: %s" % dict(fa))
@@ -307,6 +313,8 @@ def check_features():
 
 
 def main():
+    C.require_dir(SRC, "模板解包目录", "E-202", "HY_OFFICE_UNPACK_DIR")
+    C.require_dir(GEN, "生成版解包目录", "E-202", "HY_OFFICE_CMP_UNPACK")
     check_structure()
     check_masters()
     check_themes()
@@ -321,4 +329,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(C.guard(main))
