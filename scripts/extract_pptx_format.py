@@ -3,13 +3,18 @@
 """解析 PPTX 模板的格式要素：画布、母版、版式、主题、字体、颜色、逐页排版。"""
 
 import json
+import os
 import sys
 from collections import Counter, OrderedDict
 
-from pptx import Presentation
-from pptx.util import Emu
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _common as C  # noqa: E402
+C.check_dependencies()
 
-PATH = "/Users/00000489/Desktop/月报模板v3.pptx"
+from pptx import Presentation  # noqa: E402
+from pptx.util import Emu  # noqa: E402
+
+PATH = C.env_path("HY_OFFICE_TPL_PPTX", "templates/月报模板v3.pptx")
 EMU_PER_PT = 12700
 EMU_PER_CM = 360000
 
@@ -145,6 +150,7 @@ def theme_fonts(prs):
 
 
 def main():
+    C.require_file(PATH, "PPTX 模板", env_key="HY_OFFICE_TPL_PPTX")
     prs = Presentation(PATH)
     result = OrderedDict()
 
@@ -208,7 +214,8 @@ def main():
         "colors": dict(colors.most_common()),
     }
 
-    out = "/Users/00000489/WorkBuddy/2026-09-23-08-28-19/office-agent/templates/_pptx_format_raw.json"
+    out = C.env_path("HY_OFFICE_OUT_FORMAT_JSON", "templates/_pptx_format_raw.json")
+    C.ensure_out_dir(out)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=1)
     print("已写出:", out)
@@ -219,4 +226,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(C.guard(main))
