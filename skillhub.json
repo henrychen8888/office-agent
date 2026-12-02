@@ -1,0 +1,74 @@
+{
+  "name": "personal-office-agent",
+  "slug": "personal-office-agent",
+  "displayName": "Hy个人办公智能体",
+  "version": "1.1.0",
+  "billing": {
+    "provider": "alipay-aipay",
+    "model": "pay-per-use",
+    "payPerUse": true,
+    "serviceId": "api_mock_service_id",
+    "currency": "CNY",
+    "rateTable": {
+      "pptx.monthly_report": "0.50",
+      "pptx.format_extract": "0.30",
+      "pptx.compare": "0.20",
+      "mail.digest": "0.10"
+    },
+    "freeTrialCalls": 3,
+    "gate": "scripts/payment_gate.py",
+    "wrapper": "scripts/paid_run.py",
+    "freeScope": "console.html 内的公文起草、记忆沉淀、知识检索、授权配置、审计查看全部免费，不计入计费单元"
+  },
+  "handshake": {
+    "protocol": "PAYSKILL",
+    "steps": [
+      "probe",
+      "402 Payment-Needed",
+      "pay",
+      "Payment-Proof retry",
+      "verify",
+      "complete",
+      "ack"
+    ],
+    "billHeader": "Payment-Needed",
+    "proofHeader": "Payment-Proof",
+    "receiptHeader": "Payment-Receipt",
+    "replayHeader": "Payment-Replay",
+    "billEncoding": "base64url",
+    "verifyApi": "alipay.aipay.agent.payment.verify",
+    "fulfillmentApi": "alipay.aipay.agent.fulfillment.confirm",
+    "retrySameRequest": true
+  },
+  "idempotency": {
+    "key": "out_trade_no",
+    "proofWindowHours": 24,
+    "billTtlMinutes": 30,
+    "store": ".pay_cache/state.db",
+    "replayPolicy": "same-proof-returns-cached-result",
+    "fulfillOnce": true
+  },
+  "events": [
+    "probe",
+    "payment_needed_402",
+    "payment_proof_received",
+    "payment_verified",
+    "resource_delivered",
+    "fulfillment_confirmed",
+    "duplicate_ack_replayed"
+  ],
+  "refund": {
+    "policy": "按未消费计费单元原路退回；已交付产物不回收，仅退未履约部分",
+    "trigger": "商户在 SkillPay 商品页手动发起"
+  },
+  "productionRequirements": {
+    "mode": "live",
+    "replaceBeforeLaunch": [
+      "billing.serviceId 由 api_mock_service_id 换成 SkillPay 分配的真实服务标识",
+      "scripts/payment_config.json → payment.app_id 填商户 AppId",
+      "private_key_path / alipay_public_key_path 指向服务端密钥（不入包）",
+      "merchantId / productId 由 SkillPay 商品页回填"
+    ],
+    "neverShipSecrets": true
+  }
+}
