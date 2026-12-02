@@ -6,9 +6,16 @@ import glob
 import os
 import re
 import json
-from lxml import etree
+import sys
 
-ROOT = "/tmp/pptx_x"
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _common as C  # noqa: E402
+C.check_dependencies()
+
+from lxml import etree  # noqa: E402
+
+ROOT = C.env_path("HY_OFFICE_UNPACK_DIR", ".pptx_unpack")
+OUT_JSON = C.env_path("HY_OFFICE_OUT_THEMES_JSON", "templates/_pptx_themes.json")
 NS = {"a": "http://schemas.openxmlformats.org/drawingml/2006/main"}
 
 
@@ -44,12 +51,14 @@ def scheme(path):
 
 
 def main():
+    C.require_dir(ROOT, "PPTX 解包目录", "E-202", "HY_OFFICE_UNPACK_DIR")
+    C.ensure_out_dir(OUT_JSON)
     files = sorted(glob.glob(os.path.join(ROOT, "ppt/theme/theme*.xml")))
     result = {}
     for f in files:
         result[os.path.basename(f)] = scheme(f)
 
-    with open("/Users/00000489/WorkBuddy/2026-09-23-08-28-19/office-agent/templates/_pptx_themes.json", "w", encoding="utf-8") as fp:
+    with open(OUT_JSON, "w", encoding="utf-8") as fp:
         json.dump(result, fp, ensure_ascii=False, indent=1)
 
     # theme1 是主主题
@@ -67,4 +76,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(C.guard(main))
