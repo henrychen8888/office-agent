@@ -5,9 +5,16 @@
 import glob
 import json
 import os
-from lxml import etree
+import sys
 
-ROOT = "/tmp/pptx_x"
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _common as C  # noqa: E402
+C.check_dependencies()
+
+from lxml import etree  # noqa: E402
+
+ROOT = C.env_path("HY_OFFICE_UNPACK_DIR", ".pptx_unpack")
+OUT_JSON = C.env_path("HY_OFFICE_OUT_LAYOUTS_JSON", "templates/_pptx_layouts.json")
 A = "http://schemas.openxmlformats.org/drawingml/2006/main"
 P = "http://schemas.openxmlformats.org/presentationml/2006/main"
 NS = {"a": A, "p": P}
@@ -70,6 +77,8 @@ def walk_levels(node):
 
 
 def main():
+    C.require_dir(ROOT, "PPTX 解包目录", "E-202", "HY_OFFICE_UNPACK_DIR")
+    C.ensure_out_dir(OUT_JSON)
     result = {}
     for f in sorted(glob.glob(os.path.join(ROOT, "ppt/slideLayouts/slideLayout*.xml"))):
         base = os.path.basename(f)
@@ -121,7 +130,7 @@ def main():
         result.setdefault(label, {"file": base, "slides": []})
         result[label]["slides"].append({"shapes": shapes, "pictures": pics})
 
-    out = "/Users/00000489/WorkBuddy/2026-09-23-08-28-19/office-agent/templates/_pptx_layouts.json"
+    out = OUT_JSON
     with open(out, "w", encoding="utf-8") as fp:
         json.dump(result, fp, ensure_ascii=False, indent=1)
     print("已写出:", out)
@@ -137,4 +146,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(C.guard(main))
