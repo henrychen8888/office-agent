@@ -25,15 +25,19 @@ import os
 import subprocess
 import sys
 
-SKILL_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT_DIR = os.path.join(SKILL_ROOT, "inbox")
-NODE_BIN = "/Users/00000489/.workbuddy/binaries/node/versions/22.22.2-3/bin"
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _common as C  # noqa: E402
+
+SKILL_ROOT = C.ROOT
+OUT_DIR = C.env_path("HY_OFFICE_OUT_DIR", "inbox")
+NODE_BIN = os.environ.get("HY_OFFICE_NODE_BIN", "")
 MAX_LOOKBACK_DAYS = 7
 
 
 def build_env():
     env = os.environ.copy()
-    env["PATH"] = NODE_BIN + os.pathsep + env.get("PATH", "")
+    if NODE_BIN:
+        env["PATH"] = NODE_BIN + os.pathsep + env.get("PATH", "")
     return env
 
 
@@ -136,7 +140,7 @@ def build_markdown(mails, window_start, window_end, generated_at):
     lines.append(table(rows(rest, len(unread) + len(attach) + 1), cols))
     lines.append("---")
     lines.append("")
-    lines.append("_本摘要由个人办公智能体生成，数据取自企业微信邮箱，仅本地留存。_")
+    lines.append("_本摘要由 Hy个人办公智能体 生成，数据取自企业微信邮箱，仅本地留存。_")
     lines.append("")
     return "\n".join(lines)
 
@@ -157,8 +161,8 @@ def main():
     try:
         mails = collect(window_start, window_end)
     except RuntimeError as e:
-        print("收件失败：%s" % e, file=sys.stderr)
-        return 1
+        C.print_error("E-402", str(e))
+        return C.ERRORS["E-402"][2]
 
     md = build_markdown(mails, window_start, window_end, generated_at)
 
@@ -166,7 +170,7 @@ def main():
         print(md)
         return 0
 
-    os.makedirs(OUT_DIR, exist_ok=True)
+    C.ensure_out_dir(os.path.join(OUT_DIR, "x"))
     path = os.path.join(OUT_DIR, "收件摘要-%s.md" % now.strftime("%Y-%m-%d"))
     with open(path, "w", encoding="utf-8") as f:
         f.write(md)
@@ -179,4 +183,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(C.guard(main))
